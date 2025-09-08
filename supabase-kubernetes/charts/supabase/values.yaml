@@ -1,0 +1,377 @@
+secret:
+  jwt:
+    anonKey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MVE2OTIwMCwKICAgICJleHAiOiAxNzk5NTM1NjAwCn0.dc_X5iR_VP_qT0zsiyj_I_OZ2T9FtRU2BBNWN8Bu4GE
+    serviceKey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJzZXJ2aWNlX3JvbGUiLAogICAgImlzcyI6ICJzdXBhYmFzZS1kZW1vIiwKICAgICJpYXQiOiAxNjQxNzY5MjAwLAogICAgImV4cCI6IDE3OTk1MzU2MDAKfQ.DaYlNEoUrrEn2Ig7tqibS-PHK5vgusbcbo7X36XVt4Q
+    secret: your-super-secret-jwt-token-with-at-least-32-characters-long
+  smtp:
+    username: your-mail@example.com
+    password: example123456
+  dashboard:
+    username: supabase
+    password: this_password_is_insecure_and_should_be_updated
+  db:
+    username: postgres
+    password: "$%WN%xI2p)ah$aQ8gT3ef$dZXYv-<-W3"
+    database: postgres
+  analytics:
+    apiKey: your-super-secret-and-long-logflare-key
+  s3:
+    keyId: "dummy-key-id"
+    accessKey: "dummy-access-key"
+
+# Global database configuration for external RDS
+global:
+  db:
+    host: "supabase-postgres.cluster-ctz3248j9qkh.us-east-1.rds.amazonaws.com"
+    port: "5432"
+    user: "postgres"
+    password: "$%WN%xI2p)ah$aQ8gT3ef$dZXYv-<-W3"
+    database: "postgres"
+    ssl: "require"
+
+db:
+  enabled: false
+  image:
+    repository: supabase/postgres
+    tag: 15.1.0.147
+    pullPolicy: IfNotPresent
+  livenessProbe:
+    exec:
+      command:
+        - pg_isready
+        - -U
+        - postgres
+    initialDelaySeconds: 3
+  persistence:
+    enabled: false
+
+studio:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: supabase/studio
+    tag: 20240326-5e5586d
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3000
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: false
+  environment:
+    STUDIO_DEFAULT_ORGANIZATION: "My Organization"
+    STUDIO_DEFAULT_PROJECT: "My Project"
+    SUPABASE_PUBLIC_URL: http://example.com/
+    NEXT_PUBLIC_ENABLE_LOGS: "true"
+  livenessProbe:
+    httpGet:
+      path: /api/profile
+      port: 3000
+    initialDelaySeconds: 3
+
+auth:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: supabase/gotrue
+    tag: v2.143.0
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 9999
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  environment:
+    API_EXTERNAL_URL: http://example.com
+    GOTRUE_SITE_URL: http://example.com
+    GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+    GOTRUE_MAILER_AUTOCONFIRM: "true"
+    GOTRUE_SMTP_ADMIN_EMAIL: "your-mail@example.com"
+    GOTRUE_SMTP_HOST: "smtp.example.com"
+    GOTRUE_SMTP_PORT: "587"
+    GOTRUE_SMTP_SENDER_NAME: "your-mail@example.com"
+    DB_HOST: "supabase-postgres.cluster-ctz3248j9qkh.us-east-1.rds.amazonaws.com"
+    DB_PORT: "5432"
+    DB_SSL: "disable"
+    DB_DRIVER: "postgres"
+
+rest:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: postgrest/postgrest
+    tag: v12.0.1
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3000
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 12
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+realtime:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: supabase/realtime
+    tag: v2.27.5
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 4000
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: false
+  environment:
+    APP_NAME: "realtime"
+    REALTIME_APP_NAME: "realtime"
+    ERL_AFLAGS: "-kernel shell_history enabled"
+    DB_HOST: "supabase-postgres.cluster-ctz3248j9qkh.us-east-1.rds.amazonaws.com"
+    DB_PORT: "5432"
+    DB_SSL: "disable"
+    DB_DRIVER: "postgres"
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 4000
+    initialDelaySeconds: 3
+
+meta:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: supabase/postgres-meta
+    tag: v0.80.0
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: false
+
+storage:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: supabase/storage-api
+    tag: v0.46.4
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 5000
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 384Mi
+  environment:
+    STORAGE_BACKEND: s3
+    GLOBAL_S3_BUCKET: supabase-storage
+    AWS_DEFAULT_REGION: us-east-1
+    DB_HOST: "supabase-postgres.cluster-ctz3248j9qkh.us-east-1.rds.amazonaws.com"
+    DB_PORT: "5432"
+    DB_SSL: "disable"
+    DB_DRIVER: "postgres"
+  livenessProbe:
+    httpGet:
+      path: /status
+      port: 5000
+    initialDelaySeconds: 3
+  persistence:
+    enabled: false
+
+imgproxy:
+  enabled: true
+  replicaCount: 1
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: false
+  image:
+    repository: darthsim/imgproxy
+    tag: v3.8.0
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: false
+  environment:
+    IMGPROXY_ENABLE_WEBP_DETECTION: "true"
+  livenessProbe:
+    exec:
+      command:
+        - imgproxy
+        - health
+    initialDelaySeconds: 3
+  persistence:
+    enabled: false
+
+kong:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: kong
+    tag: 2.8.1
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8000
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  environment:
+    KONG_DECLARATIVE_CONFIG: /usr/local/kong/kong.yml
+    KONG_LOG_LEVEL: info
+    KONG_DATABASE: "off"
+  ingress:
+    enabled: true
+    className: "alb"
+    annotations:
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+    tls: []
+      # - secretName: example-ingress-tls
+      #   hosts:
+      #     - example.com
+    hosts:
+      - host: example.com
+        paths:
+          - path: /
+            pathType: Prefix
+
+analytics:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: supabase/logflare
+    tag: 1.4.0
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 4000
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: false
+  environment:
+    DB_HOST: "supabase-postgres.cluster-ctz3248j9qkh.us-east-1.rds.amazonaws.com"
+    DB_PORT: "5432"
+    DB_SSL: "disable"
+    DB_DRIVER: "postgres"
+    DB_SCHEMA: "public"
+    FEATURE_FLAG_OVERRIDE: ""
+    NODE_NAME: "analytics@127.0.0.1"
+    ERLANG_DISTRIBUTION: "none"
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 4000
+    initialDelaySeconds: 3
+  bigQuery:
+    enabled: false
+
+vector:
+  enabled: true
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 9001
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: false
+  image:
+    repository: timberio/vector
+    tag: 0.34.0-alpine
+    pullPolicy: IfNotPresent
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 9001
+    initialDelaySeconds: 3
+  ## Vector requires logs from the control plane to function.
+  ## This is normally stored in /var/log/pods
+  ## Modify these values according to your environment.
+  volumeMounts:
+    - name: pod-logs
+      mountPath: /var/log/pods
+  volumes:
+    - name: pod-logs
+      hostPath:
+        path: /var/log/pods
+
+functions:
+  enabled: true
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 9000
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: false
+  image:
+    repository: supabase/edge-runtime
+    tag: v1.41.2
+    pullPolicy: IfNotPresent
+  serviceAccount:
+    create: true
+  autoscaling:
+    enabled: false
+
+minio:
+  enabled: false

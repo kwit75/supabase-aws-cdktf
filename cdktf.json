@@ -1,0 +1,17 @@
+{
+  "language": "python",
+  "app": "python main.py",
+  "projectId": "supabase-aws-infrastructure",
+  "sendCrashReports": "false",
+  "terraformProviders": [
+    "aws@~> 5.0",
+    "kubernetes@~> 2.20",
+    "helm@~> 2.10",
+    "random@~> 3.5"
+  ],
+  "terraformModules": [],
+  "context": {
+    "excludeStackIdFromLogicalIds": "true",
+    "allowSepCharsInLogicalIds": "true"
+  }
+}

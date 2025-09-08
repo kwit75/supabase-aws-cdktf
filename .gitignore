@@ -1,0 +1,76 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.env
+venv/
+ENV/
+env/
+
+# CDKTF
+.gen/
+cdktf.out/
+cdktf.log
+terraform.tfstate*
+.terraform/
+*.tfstate*
+terraform.tfvars
+.terraform.lock.hcl
+
+# Node modules (for any npm dependencies)
+node_modules/
+package-lock.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# AWS
+.aws/
+*.pem
+
+# Kubernetes
+kubeconfig
+*.kubeconfig
+
+# Secrets
+*.key
+*.crt
+*.pem
+secrets/
+.secrets/
+
+# Logs
+*.log
+logs/
+
+# Backup files
+*.bak
+*.backup
+
+# Temporary files
+tmp/
+temp/
+.tmp/

@@ -1,0 +1,322 @@
+# Supabase Helm Chart Values for AWS EKS Deployment
+
+global:
+  # Image registry
+  imageRegistry: docker.io
+  
+  # External services (AWS managed)
+  externalDatabase:
+    enabled: true
+    host: ""  # Will be populated by External Secrets
+    port: 5432
+    database: postgres
+    username: postgres
+    password: ""  # Will be populated by External Secrets
+    
+  # Storage configuration for AWS S3
+  storage:
+    storageBackend: s3
+    s3:
+      region: us-east-1
+      bucket: ""  # Will be populated by External Secrets
+      endpoint: ""  # Will be populated by External Secrets
+
+# Studio (Supabase Dashboard)
+studio:
+  enabled: true
+  image:
+    repository: supabase/studio
+    tag: "20231114-ce42e8c"
+  replicaCount: 2
+  
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  
+  service:
+    type: ClusterIP
+    port: 3000
+
+# Kong API Gateway
+kong:
+  enabled: true
+  image:
+    repository: kong
+    tag: "3.4"
+  
+  replicaCount: 2
+  
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+      
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    
+  service:
+    type: ClusterIP
+    port: 8000
+    adminPort: 8001
+    
+  env:
+    KONG_DATABASE: "off"
+    KONG_DECLARATIVE_CONFIG: "/usr/local/kong/kong.yml"
+    KONG_DNS_ORDER: "LAST,A,CNAME"
+    KONG_PLUGINS: "request-transformer,cors,key-auth,acl,basic-auth"
+    KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: "160k"
+    KONG_NGINX_PROXY_PROXY_BUFFERS: "64 160k"
+
+# GoTrue (Authentication)
+auth:
+  enabled: true
+  image:
+    repository: supabase/gotrue
+    tag: "v2.99.0"
+    
+  replicaCount: 2
+  
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "50m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+      
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+    
+  service:
+    type: ClusterIP
+    port: 9999
+
+# PostgREST (REST API)
+rest:
+  enabled: true
+  image:
+    repository: postgrest/postgrest
+    tag: "v11.2.2"
+    
+  replicaCount: 3
+  
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "300m"
+      
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 15
+    targetCPUUtilizationPercentage: 60
+    
+  service:
+    type: ClusterIP
+    port: 3000
+
+# Realtime Server
+realtime:
+  enabled: true
+  image:
+    repository: supabase/realtime
+    tag: "v2.25.35"
+    
+  replicaCount: 2
+  
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "300m"
+      
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    
+  service:
+    type: ClusterIP
+    port: 4000
+
+# Storage API
+storage:
+  enabled: true
+  image:
+    repository: supabase/storage-api
+    tag: "v0.40.4"
+    
+  replicaCount: 2
+  
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "50m"
+    limits:
+      memory: "256Mi" 
+      cpu: "200m"
+      
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+    
+  service:
+    type: ClusterIP
+    port: 5000
+
+# Edge Functions (Deno)
+edge:
+  enabled: true
+  image:
+    repository: supabase/edge-runtime
+    tag: "v1.22.4"
+    
+  replicaCount: 2
+  
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "300m"
+      
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+    
+  service:
+    type: ClusterIP
+    port: 9000
+
+# Meta API
+meta:
+  enabled: true
+  image:
+    repository: supabase/postgres-meta
+    tag: "v0.68.0"
+    
+  replicaCount: 2
+  
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "50m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+      
+  service:
+    type: ClusterIP
+    port: 8080
+
+# Analytics (optional)
+analytics:
+  enabled: false
+
+# Vector/Embeddings (optional)
+vector:
+  enabled: false
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: "alb"
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/certificate-arn: ""  # Add your ACM certificate ARN
+    alb.ingress.kubernetes.io/tags: Environment=production,Project=supabase
+    alb.ingress.kubernetes.io/group.name: supabase
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    
+  hosts:
+    - host: supabase.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          service:
+            name: kong
+            port: 8000
+        - path: /studio
+          pathType: Prefix
+          service:
+            name: studio
+            port: 3000
+            
+  tls:
+    - secretName: supabase-tls
+      hosts:
+        - supabase.example.com
+
+# Network Policies
+networkPolicy:
+  enabled: true
+  
+# Pod Security Context
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65534
+  fsGroup: 65534
+
+# Security Context
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 65534
+  capabilities:
+    drop:
+    - ALL
+
+# Service Account
+serviceAccount:
+  create: true
+  annotations:
+    eks.amazonaws.com/role-arn: ""  # Will be populated with IRSA role
+
+# Node affinity for multi-AZ deployment
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+    - weight: 100
+      podAffinityTerm:
+        labelSelector:
+          matchExpressions:
+          - key: app.kubernetes.io/name
+            operator: In
+            values:
+            - supabase
+        topologyKey: topology.kubernetes.io/zone
